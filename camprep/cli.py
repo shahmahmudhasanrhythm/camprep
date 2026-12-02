@@ -31,26 +31,46 @@ def cmd_ingest(args):
     print(f"Done: {t['pairs']} paper pairs, {t['aligned']} question parts matched to mark schemes.")
 
 
-def cmd_analyze(args):
-    items = _items(args)
-    a = patterns.analyse(items, Path(args.topics) if args.topics else None, args.k)
+def _syllabuses(args) -> list[str]:
+    if args.syllabus:
+        return [args.syllabus]
     con = store.connect(Path(args.db))
-    con.executemany("UPDATE items SET topic=? WHERE id=?", [(it["topic"], it["id"]) for it in items])
-    con.commit()
-    out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "analysis.json").write_text(json.dumps(a, indent=2, default=str, ensure_ascii=False), encoding="utf-8")
-    patterns.write_report(a, out / "report.md")
-    print(f"Analysed {a['n_items']} parts into {len(a['topics'])} topics -> {out/'report.md'}")
+    return [r[0] for r in con.execute("SELECT DISTINCT syllabus FROM items ORDER BY syllabus")]
+
+
+def cmd_analyze(args):
+    """Analyse each syllabus on its own: topics and phrases only make sense within one subject."""
+    syls = _syllabuses(args)
+    if not syls:
+        sys.exit("No items in the database yet. Run: python -m camprep ingest <papers folder>")
+    if args.topics and len(syls) > 1:
+        sys.exit("--topics lists one subject's topics; add --syllabus CODE to say which subject it is for.")
+    con = store.connect(Path(args.db))
+    for syl in syls:
+        items = store.load_items(con, syl)
+        a = patterns.analyse(items, Path(args.topics) if args.topics else None, args.k)
+        con.executemany("UPDATE items SET topic=? WHERE id=?", [(it["topic"], it["id"]) for it in items])
+        con.commit()
+        out = Path(args.out) / syl
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "analysis.json").write_text(json.dumps(a, indent=2, default=str, ensure_ascii=False), encoding="utf-8")
+        patterns.write_report(a, out / "report.md")
+        print(f"{syl}: {a['n_items']} parts in {len(a['topics'])} topics -> {out / 'report.md'}")
 
 
 def cmd_notes(args):
-    a_path = Path(args.out) / "analysis.json"
-    if not a_path.exists():
+    done = 0
+    con = store.connect(Path(args.db))
+    for syl in _syllabuses(args):
+        a_path = Path(args.out) / syl / "analysis.json"
+        if not a_path.exists():
+            continue
+        print(f"{syl}:")
+        a = json.loads(a_path.read_text(encoding="utf-8"))
+        notes.write_notes(a, store.load_items(con, syl), Path(args.out) / syl / "notes", args.topic)
+        done += 1
+    if not done:
         sys.exit("Run analyze first.")
-    a = json.loads(a_path.read_text(encoding="utf-8"))
-    items = _items(args)
-    notes.write_notes(a, items, Path(args.out) / "notes", args.topic)
 
 
 def cmd_search(args):

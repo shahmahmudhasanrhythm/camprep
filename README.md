@@ -12,8 +12,8 @@ It runs on your own computer and fetches nothing from the internet (the optional
    - which topics carry the most marks and how often each appears across sessions
    - the phrases each topic's mark schemes keep rewarding (the keywords examiners look for)
    - question types that come back across years
-   Results go to `out/report.md` and `out/analysis.json`.
-3. **notes**: writes one full-marks note per topic: must-know content, the keywords that earn marks, command-word technique, how students lose marks, three new practice questions with mark schemes and model answers, and a checklist. Each note goes through an originality check that flags any line repeating past-paper wording.
+   Each syllabus is analysed separately. Results go to `out/<syllabus>/report.md` and `out/<syllabus>/analysis.json`.
+3. **notes**: writes one full-marks note per topic into `out/<syllabus>/notes/`: must-know content, the keywords that earn marks, command-word technique, how students lose marks, three new practice questions with mark schemes and model answers, and a checklist. Each note goes through an originality check that flags any line repeating past-paper wording.
 4. **search**: finds past question parts similar to a query and shows their marking points.
 5. **grade**: checks a typed answer against a past mark scheme and shows which marking points it hit or missed.
 6. **export**: writes `out/finetune.jsonl` (question → marking points) so you can fine-tune your own model later.
@@ -56,7 +56,8 @@ Remove `--dry-run` to download. The public pages carry only a selection (recent 
 
 ```bash
 python -m camprep ingest papers/
-python -m camprep analyze --topics topics_example.json     # or leave out --topics to auto-cluster
+python -m camprep analyze                                   # every syllabus, topics found automatically
+python -m camprep --syllabus 9702 analyze --topics physics_topics.json   # one subject, your topic list
 python -m camprep notes                                     # all topics
 python -m camprep notes --topic Electricity                 # one topic
 python -m camprep search "terminal velocity" -n 5
@@ -64,7 +65,7 @@ python -m camprep grade --item 42 --answer "air resistance increases until it eq
 python -m camprep export
 ```
 
-Use `--syllabus 9702` before the command to work on one subject when your folder holds several.
+Use `--syllabus 9702` before the command to work on one subject when your folder holds several. A topics file belongs to one subject, so `--topics` needs `--syllabus` when the database holds more than one.
 
 ### Topics
 
@@ -94,5 +95,5 @@ Without a key, `notes` writes a `*.prompt.md` file for each topic. Paste one int
 
 ```bash
 python tests/make_samples.py sample_papers   # 10 invented PDFs in Cambridge layout
-python -m camprep ingest sample_papers && python -m camprep analyze --topics topics_example.json
+python -m camprep ingest sample_papers && python -m camprep --syllabus 9999 analyze --topics topics_example.json
 ```

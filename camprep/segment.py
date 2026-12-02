@@ -50,6 +50,23 @@ def fix_symbols(text: str) -> str:
     return _PUA.sub("", text)        # drop any private-use glyph we can't map
 
 
+# Text that is part of every paper's furniture rather than a question.
+_BACK_MATTER = re.compile(
+    r"Permission to reproduce items where third-party|Every reasonable effort has been made by the publisher|"
+    r"is part of Cambridge University Press|To avoid the issue of disclosure of answer-related|"
+    r"^\s*Additional page\s*$|If you use the following lined page", re.I)
+_INSTRUCTION = re.compile(
+    r"^\s*(INSTRUCTIONS|INFORMATION|Additional materials?:?)\b|"
+    r"\b(black or dark blue pen|HB pencil|erasable pen|correction fluid|bar ?codes?|"
+    r"Write your name, centre number|Answer all questions|"
+    r"Write your answers? (to each question )?in the space provided|"
+    r"If additional space is needed|question number\(?s\)? must be clearly shown|"
+    r"total mark for this paper is|number of marks for each question|"
+    r"This document has \d+ pages|You should show all your working|"
+    r"You must show all necessary working|Calculators? (must not|may) be used|"
+    r"Blank pages are indicated|Electronic calculators|This document consists of)\b", re.I)
+
+
 def clean_line(line: str) -> str:
     line = fix_symbols(line)
     for rx in _NOISE:
@@ -98,7 +115,12 @@ def parse_question_paper(path: Path) -> list[QPart]:
     lines = [l for l in lines if l]
 
     # skip the cover page instructions: start at first line that begins with "1 "
-    start = next((i for i, l in enumerate(lines) if re.match(r"^1\s+\S", l)), 0)
+    # drop the copyright / acknowledgements page and any "additional page" at the end
+    end = next((i for i, l in enumerate(lines) if _BACK_MATTER.search(l)), len(lines))
+    lines = [l for l in lines[:end] if not _INSTRUCTION.search(l)]
+    # skip the cover: start at the first "1 <text>" line that is not a duration like "1 hour 15 minutes"
+    start = next((i for i, l in enumerate(lines)
+                  if re.match(r"^1\s+\S", l) and not re.match(r"^1\s+hours?\b", l, re.I)), 0)
     lines = lines[start:]
 
     parts: dict[str, QPart] = {}

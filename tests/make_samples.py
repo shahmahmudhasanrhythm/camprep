@@ -52,7 +52,9 @@ def build(out: Path):
         topics = rnd.sample(list(BANK), 3)
         qp_story = [Paragraph("Cambridge International AS & A Level", ss["Title"]),
                     Paragraph("PHYSICS 9999/21 Paper 2 Structured Questions", ss["Heading2"]),
-                    Paragraph("Answer all questions. You must answer on the question paper.", ss["Normal"]),
+                    Paragraph("1 hour 15 minutes", ss["Normal"]),
+                    Paragraph("You must answer on the question paper. Use a black or dark blue pen.", ss["Normal"]),
+                    Paragraph("Answer all questions.", ss["Normal"]),
                     Paragraph("The total mark for this paper is 18.", ss["Normal"]), PageBreak()]
         ms_rows = [["Question", "Answer", "Marks"]]
         for qn, t in enumerate(topics, 1):
@@ -64,6 +66,9 @@ def build(out: Path):
                 qp_story.append(Spacer(1, 8))
                 ms_rows.append([f"{qn}{pid}", "\n".join(points + guid), "\n".join(codes)])
             qp_story.append(Paragraph("© UCLES 2023 9999/21/M/J/23 [Turn over", ss["Normal"]))
+        qp_story += [PageBreak(), Paragraph("Permission to reproduce items where third-party owned material protected by "
+                     "copyright is included has been sought and cleared where possible. The publisher will be pleased "
+                     "to make amends at the earliest possible opportunity.", ss["Normal"])]
         SimpleDocTemplate(str(out / f"9999_{ses}_qp_21.pdf"), pagesize=A4).build(qp_story)
 
         tbl = Table(ms_rows, colWidths=[60, 330, 60])
