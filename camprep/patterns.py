@@ -21,11 +21,18 @@ COMMAND_WORDS = [
     "explain", "give", "identify", "justify", "label", "list", "measure", "name", "outline",
     "plot", "predict", "show", "sketch", "state", "suggest", "summarise", "use", "write",
 ]
+# Words maths papers use that are not on the official command-word list
+COMMAND_WORDS += ["find", "solve", "express", "hence", "differentiate", "integrate", "expand",
+                  "factorise", "simplify", "prove", "verify", "work out", "obtain", "convert", "rearrange"]
+COMMAND_WORDS.sort(key=len, reverse=True)
 _CW_ALIASES = {"what is meant by": "define", "state and explain": "explain", "show": "show that"}
+_MCQ = re.compile(r"(?:^|\s)A\s.+\sB\s.+\sC\s.+\sD\s", re.S)
 _CW_RX = re.compile(r"(?:^|[.?!:]\s+|\b(?:and|then|hence)\s+)(" + "|".join(COMMAND_WORDS) + r")\b", re.I)
 
 
-def command_word(text: str) -> str:
+def command_word(text: str, points: list[str] | None = None) -> str:
+    if points and len(points) == 1 and points[0].startswith("Answer ") and _MCQ.search(text or ""):
+        return "multiple choice"
     m = _CW_RX.search(text or "")
     if not m:
         m = re.search(r"\b(" + "|".join(COMMAND_WORDS) + r")\b", text or "", re.I)
@@ -39,6 +46,13 @@ _GENERIC = set(ENGLISH_STOP_WORDS) | set(" ".join(COMMAND_WORDS).split()) | {
     "answer", "answers", "fig", "figure", "shown", "value", "values", "mark", "marks", "allow", "accept",
     "reject", "ignore", "ecf", "owtte", "unit", "units", "required", "using", "number", "reason", "reasons",
     "question", "table", "diagram", "graph", "does", "difference", "meant", "correct", "following"}
+# words every mark scheme uses whatever the topic ("Obtain correct answer", "State or imply ...")
+_MS_FILLER = {"answer", "answers", "obtain", "obtained", "correct", "correctly", "imply", "implied", "carry",
+              "attempt", "method", "equivalent", "oe", "soi", "awrt", "cao", "ft", "isw", "allow", "accept",
+              "ignore", "reject", "condone", "unsimplified", "simplified", "value", "values", "expression",
+              "form", "terms", "term", "sufficient", "complete", "completely", "valid", "using", "state",
+              "substitute", "seen", "least", "exact", "final", "working", "dp", "sf", "use", "given", "ex", "eg"}
+_GENERIC |= _MS_FILLER
 
 
 def _doc(item: dict) -> str:
@@ -101,7 +115,7 @@ def rewarded_phrases(items: list[dict], groups: dict[str, list[int]], top: int =
     docs = [_points(it).lower() for it in items]
     if not any(docs):
         return {}
-    cv = CountVectorizer(stop_words="english", ngram_range=(1, 3), binary=True, min_df=2,
+    cv = CountVectorizer(stop_words=list(ENGLISH_STOP_WORDS | _MS_FILLER), ngram_range=(1, 3), binary=True, min_df=2,
                          token_pattern=r"(?u)\b[a-zA-Z][a-zA-Z-]+\b")
     try:
         X = cv.fit_transform(docs)
@@ -158,7 +172,7 @@ def recurring(items: list[dict], threshold: float = 0.55) -> list[list[int]]:
 
 def analyse(items: list[dict], topics_file: Path | None = None, k: int | None = None) -> dict:
     for it in items:
-        it["command_word"] = command_word(it["question"])
+        it["command_word"] = command_word(it["question"], it["ms_points"])
     topic_terms = assign_topics(items, topics_file, k)
     sessions = sorted({(it["year"], it["session"]) for it in items})
     n_sessions = max(1, len(sessions))
