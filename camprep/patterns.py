@@ -57,7 +57,7 @@ def assign_topics(items: list[dict], topics_file: Path | None = None, k: int | N
     if not items:
         return {}
     if topics_file:
-        topics = json.loads(Path(topics_file).read_text())
+        topics = json.loads(Path(topics_file).read_text(encoding="utf-8-sig"))
         for it in items:
             text = (_doc(it) + " " + _points(it)).lower()
             scores = {t: sum(len(re.findall(r"\b" + re.escape(w.lower()) + r"\b", text)) for w in kws)
@@ -249,4 +249,4 @@ def write_report(a: dict, path: Path) -> None:
         L += ["## Question types that come back", ""]
         for r in a["recurring_types"][:20]:
             L.append(f"- {r['topic']}: " + ", ".join(r["qids"]))
-    path.write_text("\n".join(L) + "\n")
+    path.write_text("\n".join(L) + "\n", encoding="utf-8")

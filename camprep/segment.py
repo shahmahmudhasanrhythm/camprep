@@ -35,7 +35,23 @@ def pdf_pages(path: Path) -> list[pdfplumber.page.Page]:
     return pdf.pages
 
 
+# PDFs set in the Symbol font put maths signs in the private-use area (U+F020-U+F0FF).
+_SYMBOL = {0xF02B: "+", 0xF02D: "−", 0xF03D: "=", 0xF03C: "<", 0xF03E: ">", 0xF0B4: "×", 0xF0B8: "÷",
+           0xF0A3: "≤", 0xF0B3: "≥", 0xF0B1: "±", 0xF0B9: "≠", 0xF0BB: "≈", 0xF0D6: "√", 0xF0A5: "∞",
+           0xF0B0: "°", 0xF0AE: "→", 0xF0DE: "⇒", 0xF0DB: "⇔", 0xF0B6: "∂", 0xF0F2: "∫", 0xF0E5: "∑",
+           0xF070: "π", 0xF071: "θ", 0xF061: "α", 0xF062: "β", 0xF067: "γ", 0xF064: "δ", 0xF044: "Δ",
+           0xF06C: "λ", 0xF06D: "μ", 0xF073: "σ", 0xF057: "Ω", 0xF077: "ω", 0xF066: "φ", 0xF072: "ρ",
+           0xF0A2: "′", 0xF0A0: " ", 0xF020: " ", 0xF0D7: "·", 0xF0CE: "∈", 0xF0C6: "∅"}
+_PUA = re.compile("[\ue000-\uf8ff]")
+
+
+def fix_symbols(text: str) -> str:
+    text = text.translate(_SYMBOL)
+    return _PUA.sub("", text)        # drop any private-use glyph we can't map
+
+
 def clean_line(line: str) -> str:
+    line = fix_symbols(line)
     for rx in _NOISE:
         line = rx.sub("", line)
     line = _DOTS.sub(" ", line)

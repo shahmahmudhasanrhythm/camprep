@@ -112,7 +112,7 @@ def write_notes(analysis: dict, items: list[dict], out: Path, only: str | None =
         note = _call_llm(prompt)
         slug = _slug(topic)
         if note is None:
-            (out / f"{slug}.prompt.md").write_text(SYSTEM + "\n\n" + prompt)
+            (out / f"{slug}.prompt.md").write_text(SYSTEM + "\n\n" + prompt, encoding="utf-8")
             log(f"  prompt written: {slug}.prompt.md (set ANTHROPIC_API_KEY to generate the note)")
             continue
         flagged = originality(note, corpus)
@@ -120,5 +120,5 @@ def write_notes(analysis: dict, items: list[dict], out: Path, only: str | None =
         if flagged:
             body += "\n\n---\n**Originality check:** these lines repeat past-paper wording; rewrite before sharing:\n" + \
                     "\n".join(f"- {f}" for f in flagged)
-        (out / f"{slug}.md").write_text(f"# {topic}\n\n{body}\n")
+        (out / f"{slug}.md").write_text(f"# {topic}\n\n{body}\n", encoding="utf-8")
         log(f"  note written: {slug}.md" + (f" ({len(flagged)} lines flagged)" if flagged else ""))

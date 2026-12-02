@@ -39,7 +39,7 @@ def cmd_analyze(args):
     con.commit()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "analysis.json").write_text(json.dumps(a, indent=2, default=str))
+    (out / "analysis.json").write_text(json.dumps(a, indent=2, default=str, ensure_ascii=False), encoding="utf-8")
     patterns.write_report(a, out / "report.md")
     print(f"Analysed {a['n_items']} parts into {len(a['topics'])} topics -> {out/'report.md'}")
 
@@ -48,7 +48,7 @@ def cmd_notes(args):
     a_path = Path(args.out) / "analysis.json"
     if not a_path.exists():
         sys.exit("Run analyze first.")
-    a = json.loads(a_path.read_text())
+    a = json.loads(a_path.read_text(encoding="utf-8"))
     items = _items(args)
     notes.write_notes(a, items, Path(args.out) / "notes", args.topic)
 
@@ -92,7 +92,7 @@ def cmd_export(args):
     sys_msg = ("You are a Cambridge examiner. Given a question part and its marks, list the marking points "
                "one per line with codes, then any allow/reject guidance.")
     n = 0
-    with path.open("w") as f:
+    with path.open("w", encoding="utf-8") as f:
         for it in items:
             if not it["ms_points"]:
                 continue
