@@ -40,10 +40,47 @@ class PaperId:
         return f"{self.syllabus} {SESSIONS.get(self.session, self.session)} {self.year} P{self.paper}{self.variant}"
 
 
+# Names used on cambridgeinternational.org past-paper pages, e.g.
+#   567744-june-2024-question-paper-11.pdf, 567738-june-2024-mark-scheme-paper-11.pdf,
+#   751747-2020-specimen-paper-1.pdf, 766442-2027-specimen-paper-1-mark-scheme.pdf
+# The syllabus code is taken from the nearest parent folder named like 9709 (or "...-9709").
+_WEB_SES = {"june": "s", "may": "s", "november": "w", "october": "w", "march": "m", "february": "m"}
+_WEB_RX = re.compile(
+    r"^\d+-(?P<mon>june|may|november|october|march|february)-(?P<year>\d{4})-"
+    r"(?P<kind>question-paper|mark-scheme)(?:-paper)?-(?P<paper>\d)(?P<variant>\d)?$", re.I)
+_WEB_SPEC = re.compile(
+    r"^\d+-(?P<year>\d{4})-specimen-(?:(?P<ms1>mark-scheme)-)?paper-(?P<paper>\d)(?P<variant>\d)?"
+    r"(?:-(?P<ms2>mark-scheme))?$", re.I)
+
+
+def _syllabus_from_folders(path: Path) -> str | None:
+    for parent in path.parents:
+        m = re.search(r"(?:^|\D)(\d{4})$", parent.name)
+        if m:
+            return m.group(1)
+    return None
+
+
+def _parse_web(path: Path) -> PaperId | None:
+    syl = _syllabus_from_folders(path)
+    if not syl:
+        return None
+    m = _WEB_RX.match(path.stem)
+    if m:
+        return PaperId(syl, _WEB_SES[m["mon"].lower()], int(m["year"]),
+                       "qp" if m["kind"].lower().startswith("question") else "ms",
+                       m["paper"], m["variant"] or "", path)
+    m = _WEB_SPEC.match(path.stem)
+    if m:
+        return PaperId(syl, "y", int(m["year"]), "ms" if (m["ms1"] or m["ms2"]) else "qp",
+                       m["paper"], m["variant"] or "", path)
+    return None
+
+
 def parse(path: Path) -> PaperId | None:
     m = _RX.match(path.stem)
     if not m:
-        return None
+        return _parse_web(path)
     return PaperId(
         syllabus=m["syl"],
         session=m["ses"].lower(),

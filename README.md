@@ -39,6 +39,19 @@ papers/
 
 `s` = May/June, `w` = Oct/Nov, `m` = Feb/March. Files without a partner are listed and skipped. More sessions give better patterns; 5+ years of one paper is a good start.
 
+Files with the names used on cambridgeinternational.org also work, such as `567744-june-2024-question-paper-11.pdf` and `751747-2020-specimen-paper-1.pdf`. Put them in a folder named after the syllabus code (`papers/9709/...`), because those names don't contain the code.
+
+### Downloading with grab
+
+[grab](https://github.com/shahmahmudhasanrhythm/grab) can fetch the public papers from each subject's official past-papers page and sort them into per-syllabus folders. List the subjects in a text file (see `subjects_example.txt`), then run:
+
+```bash
+python grab.py --urls-file subjects.txt --ext pdf --depth 0 --out papers \
+  --match "(question-paper|mark-scheme|specimen-paper)" --exclude "answer-booklet" --dry-run
+```
+
+Remove `--dry-run` to download. The public pages carry only a selection (recent sessions and specimen papers). Registered Cambridge schools can get the full archive through the School Support Hub.
+
 ## Run it
 
 ```bash

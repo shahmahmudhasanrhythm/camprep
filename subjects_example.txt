@@ -1,0 +1,5 @@
+# One subject per line: official past-papers page, then the syllabus code (used as the folder name).
+# Find a page by searching "cambridge <subject> <code> past papers"; it ends in /past-papers/
+https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-international-as-and-a-level-mathematics-9709/past-papers/ 9709
+https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-igcse-chemistry-0620/past-papers/ 0620
+https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-igcse-international-mathematics-0607/past-papers/ 0607
