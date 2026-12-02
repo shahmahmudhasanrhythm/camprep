@@ -117,11 +117,18 @@ def cmd_export(args):
             if not it["ms_points"]:
                 continue
             q = f"{(it['stem'] + ' ' + it['question']).strip()} [{it['marks']}]"
-            a = "\n".join(it["ms_points"]) + ("\nGuidance:\n" + "\n".join(it["ms_guidance"]) if it["ms_guidance"] else "")
+            a = "\n".join(it["ms_points"])
+            if it["ms_codes"]:
+                a += "\nMarks: " + " ".join(it["ms_codes"])
+            if it["ms_guidance"]:
+                a += "\nGuidance:\n" + "\n".join(it["ms_guidance"])
+            meta = {"syllabus": it["syllabus"], "paper": it["paper_key"], "qid": it["qid"],
+                    "year": it["year"], "marks": it["marks"], "topic": it.get("topic") or "",
+                    "command_word": patterns.command_word(it["question"], it["ms_points"])}
             rec = ({"messages": [{"role": "system", "content": sys_msg}, {"role": "user", "content": q},
-                                 {"role": "assistant", "content": a}]}
-                   if args.format == "chat" else {"prompt": q, "completion": a})
-            f.write(json.dumps(rec) + "\n")
+                                 {"role": "assistant", "content": a}], "meta": meta}
+                   if args.format == "chat" else {"prompt": q, "completion": a, "meta": meta})
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             n += 1
     print(f"Wrote {n} training examples -> {path}")
 

@@ -81,9 +81,16 @@ python -m camprep notes
 
 Without a key, `notes` writes a `*.prompt.md` file for each topic. Paste one into any chat model to get the note. Set `CAMPREP_MODEL` to pick a different model (default `claude-sonnet-5-5`).
 
-## Fine-tuning your own model (next step)
+## Training your own model
 
-`out/finetune.jsonl` is in the standard chat format. With a few thousand examples you can fine-tune a small open model (for example with Hugging Face TRL or Unsloth on a free Colab GPU), so it predicts what a mark scheme would want for a new question. That makes a good ML portfolio project. The retrieval + pattern + LLM setup above already works without it.
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/shahmahmudhasanrhythm/camprep/blob/main/notebooks/train_model.ipynb)
+
+`notebooks/train_model.ipynb` fine-tunes Qwen2.5-1.5B-Instruct with LoRA on a free Colab T4 GPU, using the examples from `python -m camprep export`. It learns two tasks:
+
+- **mark-scheme writer:** question + marks → marking points and mark codes
+- **question writer:** subject, topic, command word and marks → a new question with its mark scheme
+
+Whole papers are held out for testing. The notebook scores the model before and after training (share of the real marking points covered, and whether the mark codes are exactly right), shows side-by-side examples, and checks generated questions for 8-word runs copied from past papers. It saves the trained LoRA adapter as a zip file of about 70 MB.
 
 ## Things to check
 
