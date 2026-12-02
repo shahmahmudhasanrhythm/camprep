@@ -1,0 +1,9 @@
+{
+  "Kinematics": ["velocity", "acceleration", "speed", "displacement", "distance", "graph"],
+  "Pressure": ["pressure", "area", "density", "fluid", "depth"],
+  "Waves": ["wave", "wavelength", "frequency", "amplitude", "crest", "phase"],
+  "Electricity": ["resistance", "current", "potential difference", "voltage", "charge", "filament"],
+  "Forces and momentum": ["force", "momentum", "newton", "mass", "weight", "impulse"],
+  "Energy and power": ["energy", "work done", "power", "efficiency", "kinetic", "potential energy"],
+  "Thermal physics": ["temperature", "heat", "thermal", "specific heat capacity", "latent"]
+}

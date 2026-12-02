@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+# your data stays local: papers, database, outputs
+*.pdf
+papers/
+sample_papers/
+camprep.db
+out/
