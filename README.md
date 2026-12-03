@@ -1,4 +1,10 @@
-# camprep
+<p align="center"><img src="docs/card.png" alt="camprep" width="100%"></p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/runs-offline-a78bfa" alt="runs offline">
+  <img src="https://img.shields.io/badge/license-MIT-5eead4" alt="MIT license">
+</p>
 
 camprep learns how Cambridge examiners award marks, using past question papers and mark schemes, and turns that into revision notes aimed at full marks.
 
@@ -104,3 +110,7 @@ Whole papers are held out for testing. The notebook scores the model before and 
 python tests/make_samples.py sample_papers   # 10 invented PDFs in Cambridge layout
 python -m camprep ingest sample_papers && python -m camprep --syllabus 9999 analyze --topics topics_example.json
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
