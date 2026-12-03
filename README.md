@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/card.png" alt="camprep" width="100%"></p>
+<p align="center"><img src="docs/card.svg" alt="camprep" width="100%"></p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
