@@ -2,7 +2,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/runs-offline-a78bfa" alt="runs offline">
+  <img src="https://img.shields.io/badge/storage-SQLite-a78bfa?logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/license-MIT-5eead4" alt="MIT license">
 </p>
 
